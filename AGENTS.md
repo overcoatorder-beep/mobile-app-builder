@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- The root TanStack Start app is only the phone app's backend on Lovable Cloud; shared data and server work go through routes under `src/routes/api/public/` that the phone calls, never direct table access from phone code. Why: installed phone builds keep calling the routes they shipped with.
