@@ -102,6 +102,7 @@ export default function RootLayout() {
                       <Stack.Screen name="index" options={{ headerShown: true, title: "Projects", headerLargeTitleEnabled: true }} />
                       <Stack.Screen name="import" options={{ headerShown: true, title: "Add a clip" }} />
                       <Stack.Screen name="clip/[id]" options={{ headerShown: true, title: "Preview" }} />
+                      <Stack.Screen name="voice" options={{ headerShown: true, title: "AI voice" }} />
                       <Stack.Screen name="editor/[id]" />
                     </Stack>
                   </ExpandHost>

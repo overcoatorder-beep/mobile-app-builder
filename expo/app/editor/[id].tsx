@@ -21,20 +21,21 @@ import { EmptyState } from "@/components/native";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Input } from "@/components/ui/Input";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
-import { clipAt, newId, type Project, splitAt, timecode, totalDuration, trimEnd, trimStart } from "@/lib/editor";
+import { clipAt, newId, type Project, splitAt, timecode, totalDuration, trimEnd, trimStart, voiceAt } from "@/lib/editor";
 import { impact, tick } from "@/lib/haptics";
 import { filters, music, sourceById, transitions } from "@/lib/library";
 import { useProjects } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { mono, space, track, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { Audio } from "@/lib/voice";
 
 /** Points of timeline per second of video. */
 const PX = 44;
 const CLIP_HEIGHT = 56;
 const TOOLBAR = 72;
 
-type Panel = "text" | "music" | "filter" | "transition" | null;
+type Panel = "text" | "music" | "voice" | "filter" | "transition" | null;
 
 export default function EditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -107,6 +108,44 @@ function Editor({
     return () => cancelAnimationFrame(frame);
   }, [playing, total]);
 
+  // The voice under the playhead speaks while the video plays, from the matching point in its sound file.
+  const voices = project.voices;
+  useEffect(() => {
+    const audio = Audio;
+    if (!playing || !audio || !voices?.length) return;
+    let current: { id: string; player: ReturnType<typeof audio.createAudioPlayer> } | null = null;
+    const stop = () => {
+      if (!current) return;
+      try {
+        current.player.pause();
+        current.player.remove();
+      } catch {}
+      current = null;
+    };
+    const sync = () => {
+      const voice = voiceAt(voices, timeRef.current);
+      if (voice?.id === current?.id) return;
+      stop();
+      if (!voice) return;
+      try {
+        const player = audio.createAudioPlayer(voice.uri);
+        current = { id: voice.id, player };
+        player
+          .seekTo(Math.max(0, timeRef.current - voice.at))
+          .catch(() => {})
+          .finally(() => {
+            if (current?.player === player) player.play();
+          });
+      } catch {}
+    };
+    sync();
+    const timer = setInterval(sync, 100);
+    return () => {
+      clearInterval(timer);
+      stop();
+    };
+  }, [playing, voices]);
+
   // The playhead is kept with the project, so the cut reopens where it was left.
   const projectId = project.id;
   useEffect(() => {
@@ -134,6 +173,11 @@ function Editor({
   const source = hit ? sourceById(hit.clip.sourceId) : undefined;
   const wash = filters.find((f) => f.id === hit?.clip.filter)?.wash ?? "transparent";
   const shownText = project.texts.find((t) => time >= t.at && time < t.at + t.duration);
+  const shownVoice = voiceAt(project.voices ?? [], time);
+  const addVoice = () => {
+    setPlaying(false);
+    router.push({ pathname: "/voice", params: { project: project.id, at: String(Math.round(time * 10) / 10) } });
+  };
   const song = music.find((m) => m.id === project.musicId);
   const isLast = hit ? hit.index === project.clips.length - 1 : true;
 
@@ -295,6 +339,21 @@ function Editor({
                   </View>
                 ))}
               </View>
+              {project.voices?.length ? (
+                <View style={{ height: 22 }}>
+                  {project.voices.map((v) => (
+                    <View
+                      key={v.id}
+                      style={{ position: "absolute", left: v.at * PX, width: v.duration * PX, height: 22, backgroundColor: track.voice }}
+                      className="justify-center rounded-[6px] px-[6px]"
+                    >
+                      <Text numberOfLines={1} style={{ color: track.ink }} className="text-[13px] font-semibold">
+                        {v.text || "Voice"}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
               <View style={{ height: 22 }}>
                 {song ? (
                   <View style={{ height: 22, backgroundColor: track.audio }} className="justify-center rounded-[6px] px-[6px]">
@@ -345,6 +404,24 @@ function Editor({
                 </View>
               )
             ) : null}
+            {panel === "voice" ? (
+              <View className="flex-row items-center gap-item">
+                <Text numberOfLines={1} className="flex-1 text-[17px] text-foreground">
+                  {shownVoice ? `“${shownVoice.text || "Voice"}”` : `No voice at ${timecode(time)}`}
+                </Text>
+                {shownVoice ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove voice"
+                    className="min-h-[44px] justify-center rounded-full bg-secondary px-inset active:opacity-70"
+                    onPress={() => change((p) => ({ ...p, voices: (p.voices ?? []).filter((v) => v.id !== shownVoice.id) }))}
+                  >
+                    <Text className="text-[15px] font-medium text-destructive">Remove</Text>
+                  </Pressable>
+                ) : null}
+                <PrimaryButton label="New voice" onPress={addVoice} className="min-h-[44px]" />
+              </View>
+            ) : null}
             {panel === "music" ? (
               <Chips
                 options={[{ id: "", label: "No music" }, ...music.map((m) => ({ id: m.id, label: m.title }))]}
@@ -389,14 +466,21 @@ function Editor({
           style={{ flexGrow: 0, marginTop: space.item }}
           contentContainerStyle={{ paddingHorizontal: space.item, paddingBottom: insets.bottom + space.stack }}
         >
+          <Tool icon="plus" label="Add clip" onPress={() => router.push({ pathname: "/import", params: { project: project.id } })} />
           <Tool icon="scissors" label="Split" onPress={split} />
           <Tool icon="arrow.right.to.line" android="first_page" label="Trim start" onPress={() => trim("start")} />
           <Tool icon="arrow.left.to.line" android="last_page" label="Trim end" onPress={() => trim("end")} />
           <Tool icon="textformat" android="title" label="Text" active={panel === "text"} onPress={() => toggle("text")} />
+          <Tool
+            icon="waveform"
+            android="graphic_eq"
+            label="AI voice"
+            active={panel === "voice"}
+            onPress={() => (project.voices?.length ? toggle("voice") : addVoice())}
+          />
           <Tool icon="music.note" label="Music" active={panel === "music"} onPress={() => toggle("music")} />
           <Tool icon="camera.filters" android="filter_vintage" label="Filter" active={panel === "filter"} onPress={() => toggle("filter")} />
           <Tool icon="arrow.left.arrow.right" android="swap_horiz" label="Transition" active={panel === "transition"} onPress={() => toggle("transition")} />
-          <Tool icon="plus" label="Add clip" onPress={() => router.push({ pathname: "/import", params: { project: project.id } })} />
           <Tool icon="trash" label="Delete" onPress={removeClip} />
         </ScrollView>
       </View>

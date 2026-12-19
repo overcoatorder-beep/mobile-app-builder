@@ -23,12 +23,28 @@ export interface TextItem {
   duration: number;
 }
 
+/** A spoken line placed on the timeline. */
+export interface VoiceItem {
+  id: string;
+  /** What the voice says. */
+  text: string;
+  /** Where the sound file is kept on this phone. */
+  uri: string;
+  /** Seconds on the timeline. */
+  at: number;
+  duration: number;
+}
+
 export interface Project {
   id: string;
   name: string;
   clips: Clip[];
   texts: TextItem[];
   musicId: string | null;
+  /** Missing in projects saved before voices existed. */
+  voices?: VoiceItem[];
+  /** A voice script typed but not yet turned into a voice. */
+  voiceDraft?: string;
   /** Where the person left the playhead, in seconds. */
   playhead: number;
   updatedAt: number;
@@ -98,6 +114,21 @@ export function timecode(seconds: number): string {
   const m = Math.floor(tenths / 600);
   const s = Math.floor((tenths % 600) / 10);
   return `${m}:${String(s).padStart(2, "0")}.${tenths % 10}`;
+}
+
+/** The voice speaking at a timeline second; the one that started last wins when two overlap. */
+export function voiceAt(voices: readonly VoiceItem[], time: number): VoiceItem | null {
+  let found: VoiceItem | null = null;
+  for (const voice of voices) {
+    if (time >= voice.at && time < voice.at + voice.duration && (!found || voice.at >= found.at)) found = voice;
+  }
+  return found;
+}
+
+/** Roughly how long a script takes to say, for when the sound file can't tell us: 2.5 words a second, at least one second. */
+export function speechSeconds(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round((words / 2.5) * 10) / 10);
 }
 
 export function newId(): string {

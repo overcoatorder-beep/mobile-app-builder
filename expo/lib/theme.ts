@@ -49,7 +49,7 @@ export const palette = {
 // Idea: the cutting room on a test card — near-black ground, the colour bars' yellow for the one thing you act on,
 // footage carries every other colour, and a clip is always drawn as a strip of its own frames. Motion verb: cut.
 // Track marks take the bars' cyan and magenta at one lightness.
-export const track = { text: "#3cc6d4", audio: "#d777cf", ink: "#0b0c0e" } as const;
+export const track = { text: "#3cc6d4", audio: "#d777cf", voice: "#7fd48f", ink: "#0b0c0e" } as const;
 
 // Timecode is a machine reading, so it alone is set in the system's mono design.
 export const mono = Platform.select({ ios: "Menlo", android: "monospace", default: "ui-monospace, Menlo, monospace" });
