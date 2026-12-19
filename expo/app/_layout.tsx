@@ -17,7 +17,8 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { ProjectsProvider } from "../lib/store";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -85,14 +86,26 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <ProjectsProvider>
+                  <ExpandHost>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        headerShadowVisible: false,
+                        headerBackButtonDisplayMode: "minimal",
+                        headerTintColor: palette.dark.foreground,
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: palette.dark.background } : undefined,
+                        contentStyle: { backgroundColor: palette.dark.background },
+                        ...platformStackOptions,
+                      }}
+                    >
+                      <Stack.Screen name="index" options={{ headerShown: true, title: "Projects", headerLargeTitleEnabled: true }} />
+                      <Stack.Screen name="import" options={{ headerShown: true, title: "Add a clip" }} />
+                      <Stack.Screen name="clip/[id]" options={{ headerShown: true, title: "Preview" }} />
+                      <Stack.Screen name="editor/[id]" />
+                    </Stack>
+                  </ExpandHost>
+                </ProjectsProvider>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

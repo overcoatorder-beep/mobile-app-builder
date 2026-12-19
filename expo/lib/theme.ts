@@ -13,38 +13,46 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    background: "#0b0c0e",
+    foreground: "#f4f5f7",
+    card: "#17191d",
+    cardForeground: "#f4f5f7",
+    primary: "#ede21a",
+    primaryForeground: "#14150a",
+    secondary: "#1f2227",
+    secondaryForeground: "#f4f5f7",
+    muted: "#1f2227",
+    mutedForeground: "#a3a8b2",
+    destructive: "#ff5a4f",
+    destructiveForeground: "#1a0503",
+    border: "#2a2d33",
+    input: "#1f2227",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#0b0c0e",
+    foreground: "#f4f5f7",
+    card: "#17191d",
+    cardForeground: "#f4f5f7",
+    primary: "#ede21a",
+    primaryForeground: "#14150a",
+    secondary: "#1f2227",
+    secondaryForeground: "#f4f5f7",
+    muted: "#1f2227",
+    mutedForeground: "#a3a8b2",
+    destructive: "#ff5a4f",
+    destructiveForeground: "#1a0503",
+    border: "#2a2d33",
+    input: "#1f2227",
   },
 } as const;
+
+// Idea: the cutting room on a test card — near-black ground, the colour bars' yellow for the one thing you act on,
+// footage carries every other colour, and a clip is always drawn as a strip of its own frames. Motion verb: cut.
+// Track marks take the bars' cyan and magenta at one lightness.
+export const track = { text: "#3cc6d4", audio: "#d777cf", ink: "#0b0c0e" } as const;
+
+// Timecode is a machine reading, so it alone is set in the system's mono design.
+export const mono = Platform.select({ ios: "Menlo", android: "monospace", default: "ui-monospace, Menlo, monospace" });
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
