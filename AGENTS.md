@@ -29,3 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - The root TanStack Start app is only the phone app's backend on Lovable Cloud; shared data and server work go through routes under `src/routes/api/public/` that the phone calls, never direct table access from phone code. Why: installed phone builds keep calling the routes they shipped with.
+- Cloud videos live in the private `videos` storage bucket under `<user id>/`, with one row each in `public.videos`; the phone gets a signed upload URL from `createVideoUpload` and never writes storage or tables itself. Why: per-user privacy is enforced by RLS, and installed builds only depend on the API operations.

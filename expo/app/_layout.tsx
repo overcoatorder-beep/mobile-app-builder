@@ -9,6 +9,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -88,6 +89,7 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ProjectsProvider>
                   <ExpandHost>
+                    <LovableApiGate>
                     <Stack
                       screenOptions={{
                         headerShown: false,
@@ -102,9 +104,11 @@ export default function RootLayout() {
                       <Stack.Screen name="index" options={{ headerShown: true, title: "Projects", headerLargeTitleEnabled: true }} />
                       <Stack.Screen name="import" options={{ headerShown: true, title: "Add a clip" }} />
                       <Stack.Screen name="clip/[id]" options={{ headerShown: true, title: "Preview" }} />
+                      <Stack.Screen name="cloud" options={{ headerShown: true, title: "Cloud videos" }} />
                       <Stack.Screen name="voice" options={{ headerShown: true, title: "AI voice" }} />
                       <Stack.Screen name="editor/[id]" />
                     </Stack>
+                    </LovableApiGate>
                   </ExpandHost>
                 </ProjectsProvider>
                 <ToastHost />

@@ -6,7 +6,7 @@ import { FlatList, Pressable, Text, useWindowDimensions, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Filmstrip } from "@/components/Filmstrip";
-import { EmptyState } from "@/components/native";
+import { EmptyState, HeaderActions } from "@/components/native";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { clipAt, type Project, timecode, totalDuration } from "@/lib/editor";
@@ -60,6 +60,7 @@ export default function ProjectsScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <HeaderActions actions={[{ label: "Cloud videos", icon: "icloud.and.arrow.up", onPress: () => router.push("/cloud") }]} />
       <FlatList
         data={rest}
         keyExtractor={(p) => p.id}

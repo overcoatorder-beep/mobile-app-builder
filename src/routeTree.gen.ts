@@ -10,33 +10,75 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicVideosRouteImport } from './routes/api/public/videos'
+import { Route as ApiPublicVideosIdRouteImport } from './routes/api/public/videos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVideosRoute = ApiPublicVideosRouteImport.update({
+  id: '/api/public/videos',
+  path: '/api/public/videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVideosIdRoute = ApiPublicVideosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicVideosRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/version'
+    | '/api/public/videos'
+    | '/api/public/videos/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/version'
+    | '/api/public/videos'
+    | '/api/public/videos/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/version'
+    | '/api/public/videos'
+    | '/api/public/videos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicVideosRoute: typeof ApiPublicVideosRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +90,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/videos': {
+      id: '/api/public/videos'
+      path: '/api/public/videos'
+      fullPath: '/api/public/videos'
+      preLoaderRoute: typeof ApiPublicVideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/videos/$id': {
+      id: '/api/public/videos/$id'
+      path: '/$id'
+      fullPath: '/api/public/videos/$id'
+      preLoaderRoute: typeof ApiPublicVideosIdRouteImport
+      parentRoute: typeof ApiPublicVideosRoute
+    }
   }
 }
 
+interface ApiPublicVideosRouteChildren {
+  ApiPublicVideosIdRoute: typeof ApiPublicVideosIdRoute
+}
+
+const ApiPublicVideosRouteChildren: ApiPublicVideosRouteChildren = {
+  ApiPublicVideosIdRoute: ApiPublicVideosIdRoute,
+}
+
+const ApiPublicVideosRouteWithChildren = ApiPublicVideosRoute._addFileChildren(
+  ApiPublicVideosRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicVideosRoute: ApiPublicVideosRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

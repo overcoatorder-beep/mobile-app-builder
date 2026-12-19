@@ -14,7 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      videos: {
+        Row: {
+          content_type: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          origin: string
+          size_bytes: number
+          source_url: string | null
+          storage_path: string
+          title: string
+          uploaded: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_type?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          origin?: string
+          size_bytes?: number
+          source_url?: string | null
+          storage_path: string
+          title: string
+          uploaded?: boolean
+          user_id?: string
+        }
+        Update: {
+          content_type?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          origin?: string
+          size_bytes?: number
+          source_url?: string | null
+          storage_path?: string
+          title?: string
+          uploaded?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
