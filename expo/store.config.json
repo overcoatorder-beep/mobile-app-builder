@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Reelcut: Video Editor",
+        "subtitle": "Vertical clips and voiceovers",
+        "description": "Turn your own footage into vertical videos that are ready to share.\n\nReelcut keeps things simple. Import a video from your device, open it in the editor, and shape it for a 9:16 frame, the format made for full-screen viewing on phones.\n\nBring your clips together in one place. Your library shows everything you have added, and you can remove anything you no longer need with a tap.\n\nAdd a voice track to your project when you want to narrate what is on screen.\n\nYour projects are stored on your device, so you can pick up where you left off.\n\nReelcut is built for videos you made yourself or have permission to use. Add your footage, trim down to what matters, and get a clean vertical result.",
+        "keywords": [
+          "reel",
+          "short",
+          "portrait",
+          "trim",
+          "cut",
+          "record",
+          "narration",
+          "import",
+          "movie",
+          "maker",
+          "creator",
+          "audio"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Reelcut: Video Editor",
+        "shortDescription": "Import your videos, frame them vertically, and add a voiceover.",
+        "fullDescription": "Reelcut is a video editor for people who want vertical clips without a complicated workflow. Bring in footage from your device, open it in the editor, and shape it for a 9:16 frame that fits full-screen phone viewing.\n\nStart by importing a video using the built-in file picker. Each clip appears in your library, so you can see what you have added at a glance and remove anything you no longer want. If your library is empty, the home screen makes it clear so you know where to begin.\n\nOnce a clip is in a project, the editor lets you work in portrait format. It is a straightforward way to prepare short, vertical content for sharing, with no clutter between you and the result.\n\nWant to talk over your footage? Add a voiceover to a project and narrate the action in your own words. Recording audio alongside your video helps you explain, comment, or tell a story.\n\nProjects stay saved on your device, so you can leave and return later to keep working. Clips and projects that are no longer available are handled gracefully with clear messages instead of confusing errors.\n\nThe app asks you to add only videos you made or have permission to use, which keeps your creative work on the right side of ownership.\n\nWhether you are making a quick portrait clip or polishing a narrated video, this editor gives you the essentials: import, frame, narrate, and manage your projects in one place."
+      }
+    }
+  }
+}
