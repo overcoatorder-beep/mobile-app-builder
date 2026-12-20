@@ -1,18 +1,10 @@
 
 import type { FilterId, TransitionId } from "./editor";
-import type { Platform } from "./links";
+import type { Source } from "./sources";
 
-// Example footage that stands in until searching platforms and picking from the phone are connected.
-export interface Source {
-  id: string;
-  title: string;
-  creator: string;
-  origin: Platform | "device";
-  /** Seconds. */
-  duration: number;
-  frame: number;
-}
+export { cloudSource, type CloudVideoLike, originLabel, type Source, sourceByline } from "./sources";
 
+// Example footage stands in for searching platforms and picking from the phone; videos fetched from a link are real.
 export const sources: Source[] = [
   { id: "skate", title: "Golden hour ollie", creator: "@rollwithmika", origin: "tiktok", duration: 12, frame: require("../assets/clips/skate.jpg") },
   { id: "ramen", title: "Midnight ramen pull", creator: "Tokyo Bites", origin: "youtube", duration: 18, frame: require("../assets/clips/ramen.jpg") },
@@ -24,11 +16,20 @@ export const sources: Source[] = [
   { id: "latte", title: "Morning pour", creator: "Your phone", origin: "device", duration: 14, frame: require("../assets/clips/latte.jpg") },
 ];
 
+// Clips made from cloud videos, remembered on this phone beside the projects that use them.
+const kept = new Map<string, Source>();
+
 export function sourceById(id: string): Source | undefined {
-  return sources.find((s) => s.id === id);
+  return sources.find((s) => s.id === id) ?? kept.get(id);
 }
 
-export const originLabel: Record<Source["origin"], string> = { youtube: "YouTube", tiktok: "TikTok", device: "This phone" };
+export function rememberSource(source: Source): void {
+  kept.set(source.id, source);
+}
+
+export function rememberedSources(): Source[] {
+  return [...kept.values()];
+}
 
 export const music: { id: string; title: string; mood: string }[] = [
   { id: "low-tide", title: "Low Tide", mood: "Mellow" },

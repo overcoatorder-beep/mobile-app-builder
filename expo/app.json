@@ -29,7 +29,8 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      "expo-video"
     ],
     "android": {
       "package": "app.p6eea45ebda7c44c8bee332c86fbaa692"

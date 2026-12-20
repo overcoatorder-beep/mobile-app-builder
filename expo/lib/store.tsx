@@ -2,9 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { type Clip, newId, type Project } from "./editor";
-import { sourceById } from "./library";
+import { listVideos } from "./api.gen";
+import { getAccessToken } from "./api-auth";
+import { cloudSource, rememberedSources, rememberSource, type Source, sourceById } from "./library";
+import { isBackendAvailable } from "./lovable-api";
 
 const KEY = "reelcut.projects.v1";
+const SOURCES_KEY = "reelcut.sources.v1";
 const DAY = 86_400_000;
 
 function clip(sourceId: string, start: number, duration: number, extra: Partial<Clip> = {}): Clip {
@@ -61,6 +65,8 @@ interface Store {
   remove: (projectId: string) => () => void;
   /** Removes the example projects and returns the way to put them back. */
   clearExamples: () => () => void;
+  /** Keeps a clip made from a cloud video on this phone, so projects can use it. */
+  keepSource: (source: Source) => void;
 }
 
 const Context = createContext<Store | null>(null);
@@ -74,14 +80,58 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>(examples);
   const [loaded, setLoaded] = useState(false);
 
+  // Bumped when a remembered clip changes, so screens that draw it draw again.
+  const [, setSourcesVersion] = useState(0);
+
+  const saveSources = useCallback(() => {
+    setSourcesVersion((v) => v + 1);
+    AsyncStorage.setItem(SOURCES_KEY, JSON.stringify(rememberedSources())).catch(() => {});
+  }, []);
+
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((saved) => {
+    Promise.all([AsyncStorage.getItem(SOURCES_KEY), AsyncStorage.getItem(KEY)])
+      .then(([savedSources, saved]) => {
+        if (savedSources) for (const source of JSON.parse(savedSources) as Source[]) rememberSource(source);
         if (saved) setProjects(JSON.parse(saved) as Project[]);
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
+
+  // Links to cloud pictures run out after a week, so a signed-in phone picks up fresh ones when it opens.
+  useEffect(() => {
+    if (!loaded || !isBackendAvailable() || rememberedSources().length === 0) return;
+    let stale = false;
+    void (async () => {
+      try {
+        if (!(await getAccessToken())) return;
+        const page = await listVideos();
+        if (stale) return;
+        let changed = false;
+        for (const video of page.videos) {
+          const fresh = cloudSource(video);
+          const old = sourceById(fresh.id);
+          if (!old || !fresh.frame) continue;
+          rememberSource({ ...old, frame: fresh.frame });
+          changed = true;
+        }
+        if (changed) saveSources();
+      } catch {
+        // The pictures stay as they were; the clips themselves still play.
+      }
+    })();
+    return () => {
+      stale = true;
+    };
+  }, [loaded, saveSources]);
+
+  const keepSource = useCallback(
+    (source: Source) => {
+      rememberSource(source);
+      saveSources();
+    },
+    [saveSources],
+  );
 
   useEffect(() => {
     if (!loaded) return;
@@ -135,8 +185,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ projects, create, addClip, update, remove, clearExamples }),
-    [projects, create, addClip, update, remove, clearExamples],
+    () => ({ projects, create, addClip, update, remove, clearExamples, keepSource }),
+    [projects, create, addClip, update, remove, clearExamples, keepSource],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
