@@ -1,4 +1,7 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
+
+import type { Database } from "@/integrations/supabase/types";
 
 /** The largest video the cloud library takes, matching the storage bucket's own limit. */
 export const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
@@ -12,20 +15,27 @@ export const Video = z.object({
   sourceUrl: z.string().nullable(),
   sizeBytes: z.number(),
   durationSeconds: z.number(),
+  /** A picture of the video, readable for a week; null when it has none. */
+  thumbnailUrl: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
 });
 
-export const VIDEO_COLUMNS = "id, title, origin, source_url, size_bytes, duration_seconds, created_at" as const;
+export const VIDEO_COLUMNS = "id, title, origin, source_url, size_bytes, duration_seconds, thumbnail_path, created_at" as const;
 
-export function toVideo(row: {
+export interface VideoRow {
   id: string;
   title: string;
   origin: string;
   source_url: string | null;
   size_bytes: number;
   duration_seconds: number;
+  thumbnail_path: string | null;
   created_at: string;
-}): z.input<typeof Video> {
+}
+
+const THUMBNAIL_SECONDS = 7 * 24 * 60 * 60;
+
+function toVideo(row: VideoRow, thumbnailUrl: string | null): z.input<typeof Video> {
   return {
     id: row.id,
     title: row.title,
@@ -33,8 +43,25 @@ export function toVideo(row: {
     sourceUrl: row.source_url,
     sizeBytes: Number(row.size_bytes),
     durationSeconds: Number(row.duration_seconds),
+    thumbnailUrl,
     createdAt: new Date(row.created_at).toISOString(),
   };
+}
+
+/** Rows as the phone reads them, each with a link to its picture that the caller is allowed to open. */
+export async function toVideos(
+  supabase: SupabaseClient<Database>,
+  rows: readonly VideoRow[],
+): Promise<z.input<typeof Video>[]> {
+  const paths = rows.flatMap((row) => (row.thumbnail_path ? [row.thumbnail_path] : []));
+  const links = new Map<string, string>();
+  if (paths.length > 0) {
+    const signed = await supabase.storage.from("videos").createSignedUrls(paths, THUMBNAIL_SECONDS);
+    for (const item of signed.data ?? []) {
+      if (item.path && item.signedUrl && !item.error) links.set(item.path, item.signedUrl);
+    }
+  }
+  return rows.map((row) => toVideo(row, (row.thumbnail_path && links.get(row.thumbnail_path)) || null));
 }
 
 /** The file ending a stored video gets, from its type. */

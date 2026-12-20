@@ -51,6 +51,7 @@ export interface CreateVideoUploadOutput {
     sourceUrl: string | null;
     sizeBytes: number;
     durationSeconds: number;
+    thumbnailUrl: string | null;
     createdAt: string;
   };
   uploadUrl: string;
@@ -83,12 +84,44 @@ export interface FinishVideoUploadOutput {
   sourceUrl: string | null;
   sizeBytes: number;
   durationSeconds: number;
+  thumbnailUrl: string | null;
   createdAt: string;
 }
 /** Marks a video as saved once its file has arrived. */
 export function finishVideoUpload(input: FinishVideoUploadInput): Promise<FinishVideoUploadOutput> {
   const { id, ...rest } = input;
   return api.patch<FinishVideoUploadOutput>(`/api/public/videos/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"origin":{"enum":["youtube","tiktok","device"]}}}) as FinishVideoUploadOutput);
+}
+
+export interface GetVideoPlaybackInput {
+  id: string;
+}
+export interface GetVideoPlaybackOutput {
+  url: string;
+  expiresAt: string;
+}
+/** A short-lived link the signed-in person can play one of their cloud videos from. */
+export function getVideoPlayback(input: GetVideoPlaybackInput): Promise<GetVideoPlaybackOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetVideoPlaybackOutput>(`/api/public/videos/${encodeURIComponent(String(id))}/playback` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ImportVideoLinkInput {
+  url: string;
+}
+export interface ImportVideoLinkOutput {
+  id: string;
+  title: string;
+  origin: "youtube" | "tiktok" | "device" | "__unknown__";
+  sourceUrl: string | null;
+  sizeBytes: number;
+  durationSeconds: number;
+  thumbnailUrl: string | null;
+  createdAt: string;
+}
+/** Fetches the video behind a YouTube or TikTok link into the signed-in person's cloud videos. */
+export function importVideoLink(input: ImportVideoLinkInput): Promise<ImportVideoLinkOutput> {
+  return api.post<ImportVideoLinkOutput>(`/api/public/videos/import`, input).then((data) => _knownEnums(data, {"props":{"origin":{"enum":["youtube","tiktok","device"]}}}) as ImportVideoLinkOutput);
 }
 
 export interface ListVideosInput {
@@ -102,6 +135,7 @@ export interface ListVideosOutput {
     sourceUrl: string | null;
     sizeBytes: number;
     durationSeconds: number;
+    thumbnailUrl: string | null;
     createdAt: string;
   }[];
   more: boolean;

@@ -8,6 +8,13 @@
       "when": 1797689548155,
       "tag": "0000_create_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797791398179,
+      "tag": "0001_add_video_thumbnail",
+      "breakpoints": true
     }
   ]
 }

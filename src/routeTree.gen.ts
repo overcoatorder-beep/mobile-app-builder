@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicVideosRouteImport } from './routes/api/public/videos'
 import { Route as ApiPublicVideosIdRouteImport } from './routes/api/public/videos.$id'
+import { Route as ApiPublicVideosImportRouteImport } from './routes/api/public/videos.import'
+import { Route as ApiPublicVideosIdPlaybackRouteImport } from './routes/api/public/videos.$id.playback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,25 +36,42 @@ const ApiPublicVideosIdRoute = ApiPublicVideosIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicVideosRoute,
 } as any)
+const ApiPublicVideosImportRoute = ApiPublicVideosImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => ApiPublicVideosRoute,
+} as any)
+const ApiPublicVideosIdPlaybackRoute =
+  ApiPublicVideosIdPlaybackRouteImport.update({
+    id: '/playback',
+    path: '/playback',
+    getParentRoute: () => ApiPublicVideosIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
-  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRouteWithChildren
+  '/api/public/videos/import': typeof ApiPublicVideosImportRoute
+  '/api/public/videos/$id/playback': typeof ApiPublicVideosIdPlaybackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
-  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRouteWithChildren
+  '/api/public/videos/import': typeof ApiPublicVideosImportRoute
+  '/api/public/videos/$id/playback': typeof ApiPublicVideosIdPlaybackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/videos': typeof ApiPublicVideosRouteWithChildren
-  '/api/public/videos/$id': typeof ApiPublicVideosIdRoute
+  '/api/public/videos/$id': typeof ApiPublicVideosIdRouteWithChildren
+  '/api/public/videos/import': typeof ApiPublicVideosImportRoute
+  '/api/public/videos/$id/playback': typeof ApiPublicVideosIdPlaybackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -61,18 +80,24 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/public/videos'
     | '/api/public/videos/$id'
+    | '/api/public/videos/import'
+    | '/api/public/videos/$id/playback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api/public/version'
     | '/api/public/videos'
     | '/api/public/videos/$id'
+    | '/api/public/videos/import'
+    | '/api/public/videos/$id/playback'
   id:
     | '__root__'
     | '/'
     | '/api/public/version'
     | '/api/public/videos'
     | '/api/public/videos/$id'
+    | '/api/public/videos/import'
+    | '/api/public/videos/$id/playback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -111,15 +136,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVideosIdRouteImport
       parentRoute: typeof ApiPublicVideosRoute
     }
+    '/api/public/videos/import': {
+      id: '/api/public/videos/import'
+      path: '/import'
+      fullPath: '/api/public/videos/import'
+      preLoaderRoute: typeof ApiPublicVideosImportRouteImport
+      parentRoute: typeof ApiPublicVideosRoute
+    }
+    '/api/public/videos/$id/playback': {
+      id: '/api/public/videos/$id/playback'
+      path: '/playback'
+      fullPath: '/api/public/videos/$id/playback'
+      preLoaderRoute: typeof ApiPublicVideosIdPlaybackRouteImport
+      parentRoute: typeof ApiPublicVideosIdRoute
+    }
   }
 }
 
+interface ApiPublicVideosIdRouteChildren {
+  ApiPublicVideosIdPlaybackRoute: typeof ApiPublicVideosIdPlaybackRoute
+}
+
+const ApiPublicVideosIdRouteChildren: ApiPublicVideosIdRouteChildren = {
+  ApiPublicVideosIdPlaybackRoute: ApiPublicVideosIdPlaybackRoute,
+}
+
+const ApiPublicVideosIdRouteWithChildren =
+  ApiPublicVideosIdRoute._addFileChildren(ApiPublicVideosIdRouteChildren)
+
 interface ApiPublicVideosRouteChildren {
-  ApiPublicVideosIdRoute: typeof ApiPublicVideosIdRoute
+  ApiPublicVideosIdRoute: typeof ApiPublicVideosIdRouteWithChildren
+  ApiPublicVideosImportRoute: typeof ApiPublicVideosImportRoute
 }
 
 const ApiPublicVideosRouteChildren: ApiPublicVideosRouteChildren = {
-  ApiPublicVideosIdRoute: ApiPublicVideosIdRoute,
+  ApiPublicVideosIdRoute: ApiPublicVideosIdRouteWithChildren,
+  ApiPublicVideosImportRoute: ApiPublicVideosImportRoute,
 }
 
 const ApiPublicVideosRouteWithChildren = ApiPublicVideosRoute._addFileChildren(

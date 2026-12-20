@@ -24,6 +24,7 @@ export type Database = {
           size_bytes: number
           source_url: string | null
           storage_path: string
+          thumbnail_path: string | null
           title: string
           uploaded: boolean
           user_id: string
@@ -38,6 +39,7 @@ export type Database = {
           size_bytes?: number
           source_url?: string | null
           storage_path: string
+          thumbnail_path?: string | null
           title: string
           uploaded?: boolean
           user_id?: string
@@ -51,6 +53,7 @@ export type Database = {
           size_bytes?: number
           source_url?: string | null
           storage_path?: string
+          thumbnail_path?: string | null
           title?: string
           uploaded?: boolean
           user_id?: string

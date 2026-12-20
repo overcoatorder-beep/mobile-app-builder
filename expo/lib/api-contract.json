@@ -90,6 +90,12 @@
               "durationSeconds": {
                 "type": "number"
               },
+              "thumbnailUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
@@ -103,6 +109,7 @@
               "sourceUrl",
               "sizeBytes",
               "durationSeconds",
+              "thumbnailUrl",
               "createdAt"
             ],
             "additionalProperties": false
@@ -212,6 +219,12 @@
           "durationSeconds": {
             "type": "number"
           },
+          "thumbnailUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -225,6 +238,126 @@
           "sourceUrl",
           "sizeBytes",
           "durationSeconds",
+          "thumbnailUrl",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getVideoPlayback",
+      "method": "GET",
+      "path": "/api/public/videos/$id/playback",
+      "file": "src/routes/api/public/videos.$id.playback.ts",
+      "summary": "A short-lived link the signed-in person can play one of their cloud videos from.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "importVideoLink",
+      "method": "POST",
+      "path": "/api/public/videos/import",
+      "file": "src/routes/api/public/videos.import.ts",
+      "summary": "Fetches the video behind a YouTube or TikTok link into the signed-in person's cloud videos.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "tiktok",
+              "device"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "thumbnailUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "origin",
+          "sourceUrl",
+          "sizeBytes",
+          "durationSeconds",
+          "thumbnailUrl",
           "createdAt"
         ],
         "additionalProperties": false
@@ -285,6 +418,12 @@
                 "durationSeconds": {
                   "type": "number"
                 },
+                "thumbnailUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "createdAt": {
                   "type": "string",
                   "format": "date-time",
@@ -298,6 +437,7 @@
                 "sourceUrl",
                 "sizeBytes",
                 "durationSeconds",
+                "thumbnailUrl",
                 "createdAt"
               ],
               "additionalProperties": false
@@ -319,10 +459,14 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/video.ts": "sha256:386d4b8616f3714c1df08de07ae714b44cc26bfce2924b0fb8a1dc2fe0c65d0d",
+    "src/lib/api-schemas/video.ts": "sha256:ec81bd4f2c986264f2be7d740003e61fffecb49dd8397e7ee9933c4771233bc4",
+    "src/lib/socialkit.server.ts": "sha256:92d01d246a523ddc1083161dfce178eb9e31c6a142ba5a177308bd1dadd74d24",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/video-link.ts": "sha256:38d795eb49b12549b533c7d9dab4bdb851c6dde54cd72ba92ae5be86cc4e2ab7",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
-    "src/routes/api/public/videos.$id.ts": "sha256:a94391b7625650481b6971119d4e552805323772266d99144d40cbf9ae251366",
-    "src/routes/api/public/videos.ts": "sha256:88e62a8d6b06f47d452da6565b3cc3e59be8fe579a310ab87ffe7f14a7eddd08"
+    "src/routes/api/public/videos.$id.playback.ts": "sha256:cd7047e20c0b6ee7a50a7cd38e68d8bea0d5c59b1bdc47d384ff9349a46ca1cc",
+    "src/routes/api/public/videos.$id.ts": "sha256:ac4aa6228902d1f5e41241718f74a9ed37dd2f90d49b847d967db33254573823",
+    "src/routes/api/public/videos.import.ts": "sha256:7ad1ace5f92f0b0b02031978a62a30cfc98450d685484a58f3173279ba14c89e",
+    "src/routes/api/public/videos.ts": "sha256:a9a325358cf63a7017376dd838eb4e49ad37de07b7cef3b2ad1f28cc8abdedde"
   }
 }

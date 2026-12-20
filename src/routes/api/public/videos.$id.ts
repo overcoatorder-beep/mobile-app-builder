@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiHandlers, apiPatch } from "@/lib/api-route";
-import { toVideo, Video, VIDEO_COLUMNS } from "@/lib/api-schemas/video";
+import { toVideos, Video, VIDEO_COLUMNS } from "@/lib/api-schemas/video";
 
 export const Route = createFileRoute("/api/public/videos/$id")({
   server: {
@@ -28,7 +28,9 @@ export const Route = createFileRoute("/api/public/videos/$id")({
             .select(VIDEO_COLUMNS)
             .single();
           if (error) throw error;
-          return toVideo(data);
+          const [video] = await toVideos(supabase, [data]);
+          if (!video) throw apiError(500, "The video could not be read back");
+          return video;
         },
       }),
       apiDelete({
@@ -37,9 +39,10 @@ export const Route = createFileRoute("/api/public/videos/$id")({
         input: z.object({ id: z.uuid() }),
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase }) => {
-          const found = await supabase.from("videos").select("storage_path").eq("id", input.id).single();
+          const found = await supabase.from("videos").select("storage_path, thumbnail_path").eq("id", input.id).single();
           if (found.error) throw found.error;
-          const removed = await supabase.storage.from("videos").remove([found.data.storage_path]);
+          const files = [found.data.storage_path, ...(found.data.thumbnail_path ? [found.data.thumbnail_path] : [])];
+          const removed = await supabase.storage.from("videos").remove(files);
           if (removed.error) throw removed.error;
           const { error } = await supabase.from("videos").delete().eq("id", input.id);
           if (error) throw error;

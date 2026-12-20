@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { MAX_VIDEO_BYTES, toVideo, Video, VIDEO_COLUMNS, videoExtension, VideoOrigin } from "@/lib/api-schemas/video";
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { MAX_VIDEO_BYTES, toVideos, Video, VIDEO_COLUMNS, videoExtension, VideoOrigin } from "@/lib/api-schemas/video";
 
 export const Route = createFileRoute("/api/public/videos")({
   server: {
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/videos")({
           if (input.before) query = query.lt("created_at", input.before);
           const { data, error } = await query;
           if (error) throw error;
-          return { videos: data.slice(0, page).map(toVideo), more: data.length > page };
+          return { videos: await toVideos(supabase, data.slice(0, page)), more: data.length > page };
         },
       }),
       apiPost({
@@ -59,7 +59,9 @@ export const Route = createFileRoute("/api/public/videos")({
             .select(VIDEO_COLUMNS)
             .single();
           if (error) throw error;
-          return { video: toVideo(data), uploadUrl: signed.data.signedUrl, contentType: input.contentType };
+          const [video] = await toVideos(supabase, [data]);
+          if (!video) throw apiError(500, "The video could not be read back");
+          return { video, uploadUrl: signed.data.signedUrl, contentType: input.contentType };
         },
       }),
     ),
