@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ClipFrames } from "@/components/Filmstrip";
+import { ClipVideo } from "@/components/ClipVideo";
 import { EmptyState } from "@/components/native";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Input } from "@/components/ui/Input";
@@ -244,7 +245,11 @@ function Editor({
               style={{ height: frameHeight, aspectRatio: 9 / 16 }}
               className="overflow-hidden rounded-card border-hairline border-foreground/10 bg-secondary"
             >
-              {source ? <Image source={source.frame} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
+              {source?.videoId && hit ? (
+                <ClipVideo key={source.videoId} source={source} at={hit.clip.start + Math.max(0, time - hit.begins)} playing={playing} />
+              ) : source?.frame ? (
+                <Image source={source.frame} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+              ) : null}
               <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: wash }} />
               {shownText ? (
                 <View pointerEvents="none" className="absolute inset-x-inset bottom-group items-center">

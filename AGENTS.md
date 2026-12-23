@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 - The root TanStack Start app is only the phone app's backend on Lovable Cloud; shared data and server work go through routes under `src/routes/api/public/` that the phone calls, never direct table access from phone code. Why: installed phone builds keep calling the routes they shipped with.
 - Cloud videos live in the private `videos` storage bucket under `<user id>/`, with one row each in `public.videos`; the phone gets a signed upload URL from `createVideoUpload` and never writes storage or tables itself. Why: per-user privacy is enforced by RLS, and installed builds only depend on the API operations.
+- Videos from YouTube and TikTok links are fetched on the server by `importVideoLink` through SocialKit (`SOCIALKIT_ACCESS_KEY`) and streamed into the caller's `videos` folder; the phone only sends the link and plays the result through `getVideoPlayback`. Why: the access key stays off the phone and each fetch costs credits.

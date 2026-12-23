@@ -3,12 +3,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ClipVideo } from "@/components/ClipVideo";
 import { EmptyState } from "@/components/native";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { timecode } from "@/lib/editor";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { originLabel, sourceById } from "@/lib/library";
+import { sourceById, sourceByline } from "@/lib/library";
 import { useProjects } from "@/lib/store";
 import { mono, space } from "@/lib/theme";
 
@@ -53,7 +54,11 @@ export default function ClipPreviewScreen() {
           style={{ height: frameHeight, aspectRatio: 9 / 16 }}
           className="self-center overflow-hidden rounded-hero border-hairline border-foreground/10 bg-secondary"
         >
-          <Image source={source.frame} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={200} />
+          {source.videoId ? (
+            <ClipVideo source={source} controls />
+          ) : source.frame ? (
+            <Image source={source.frame} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={200} />
+          ) : null}
         </View>
         <View className="mt-group flex-row items-baseline justify-between gap-item">
           <Text className="flex-1 text-[22px] font-bold text-foreground">{source.title}</Text>
@@ -62,7 +67,7 @@ export default function ClipPreviewScreen() {
           </Text>
         </View>
         <Text className="mt-inline text-[15px] text-muted-foreground">
-          {source.origin === "device" ? originLabel.device : `${source.creator} on ${originLabel[source.origin]}`}
+          {sourceByline(source)}
         </Text>
         {source.origin === "device" ? null : (
           <Text className="mt-item text-[13px] text-muted-foreground">

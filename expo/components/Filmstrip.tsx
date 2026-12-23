@@ -13,9 +13,9 @@ export function ClipFrames({ clip, width, height }: { clip: Clip; width: number;
   const count = Math.max(1, Math.ceil(width / tile));
   return (
     <View style={{ width, height, flexDirection: "row", overflow: "hidden" }} className="bg-secondary">
-      {source
+      {source?.frame
         ? Array.from({ length: count }, (_, i) => (
-            <Image key={i} source={source.frame} style={{ width: tile, height }} contentFit="cover" />
+            <Image key={i} source={source.frame ?? undefined} style={{ width: tile, height }} contentFit="cover" />
           ))
         : null}
     </View>

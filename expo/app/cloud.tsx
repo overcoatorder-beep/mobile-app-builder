@@ -222,7 +222,7 @@ function Library({ email }: { email: string }) {
         </Pressable>
       ) : null}
       <Text className="text-[13px] text-muted-foreground">
-        Signed in as {email}. Clips found on YouTube and TikTok will be saved here too once fetching them is connected.
+        Signed in as {email}. Videos you fetch from a YouTube or TikTok link are saved here too.
       </Text>
       <Pressable
         accessibilityRole="button"

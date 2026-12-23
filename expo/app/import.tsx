@@ -9,8 +9,12 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { Input } from "@/components/ui/Input";
 import { timecode } from "@/lib/editor";
 import { useColumns } from "@/lib/layout";
-import { originLabel, type Source, sources } from "@/lib/library";
+import { ApiError, importVideoLink } from "@/lib/api.gen";
+import { cloudSource, type Source, sourceByline, sources } from "@/lib/library";
 import { videoPlatform } from "@/lib/links";
+import { isBackendAvailable } from "@/lib/lovable-api";
+import { useProjects } from "@/lib/store";
+import { useSession } from "@/lib/supabase-auth";
 import { mono, space } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +40,10 @@ export default function ImportScreen() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const [looking, setLooking] = useState(false);
   const [found, setFound] = useState<Source | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const { keepSource } = useProjects();
+  const { session } = useSession();
+  const alive = useRef(true);
+  useEffect(() => () => void (alive.current = false), []);
 
   const words = query.trim().toLowerCase();
   const data =
@@ -54,19 +60,41 @@ export default function ImportScreen() {
           ? [found]
           : [];
 
-  const findLink = () => {
-    const platform = videoPlatform(link);
+  const findLink = async () => {
+    if (looking) return;
     setFound(null);
-    if (!platform) {
+    if (!videoPlatform(link)) {
       setLinkError("That doesn't look like a YouTube or TikTok video link.");
+      return;
+    }
+    if (!isBackendAvailable()) {
+      setLinkError("Fetching videos isn't reachable in this preview.");
       return;
     }
     setLinkError(null);
     setLooking(true);
-    timer.current = setTimeout(() => {
-      setLooking(false);
-      setFound(sources.find((s) => s.origin === platform) ?? null);
-    }, 700);
+    try {
+      const source = cloudSource(await importVideoLink({ url: link.trim() }));
+      keepSource(source);
+      if (alive.current) setFound(source);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      if (alive.current) {
+        setLinkError(
+          status === 404
+            ? "That video isn't available. It may be private, removed or still live."
+            : status === 413
+              ? "That video is too large to fetch."
+              : status === 429
+                ? "You've fetched a lot of videos this hour. Try again a little later."
+                : status === 401
+                  ? "Sign in to your cloud first, then try again."
+                  : "The video couldn't be fetched. Try again.",
+        );
+      }
+    } finally {
+      if (alive.current) setLooking(false);
+    }
   };
 
   const note =
@@ -75,7 +103,7 @@ export default function ImportScreen() {
       : mode === "device"
         ? "Example clips. Choosing from your phone's library isn't connected yet."
         : found
-          ? "Example match. Fetching the real video from a link isn't connected yet."
+          ? "Saved to your cloud. Only add videos you made or have permission to use."
           : null;
 
   const header = (
@@ -136,11 +164,24 @@ export default function ImportScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
-            onSubmitEditing={findLink}
+            onSubmitEditing={() => void (session && findLink())}
             accessibilityLabel="Video link"
           />
           {linkError ? <Text className="text-[15px] text-destructive">{linkError}</Text> : null}
-          <PrimaryButton label="Find video" onPress={findLink} disabled={link.trim().length === 0 || looking} />
+          {session ? (
+            <PrimaryButton
+              label={looking ? "Fetching the video…" : "Find video"}
+              onPress={() => void findLink()}
+              disabled={link.trim().length === 0 || looking}
+            />
+          ) : (
+            <View className="gap-stack">
+              <Text className="text-[15px] text-muted-foreground">
+                Videos fetched from a link are saved to your private cloud, so sign in first.
+              </Text>
+              <PrimaryButton label="Sign in to your cloud" onPress={() => router.push("/cloud")} />
+            </View>
+          )}
           {looking ? (
             <View style={{ width, aspectRatio: 9 / 16 }} className="rounded-card bg-muted" accessibilityLabel="Looking for the video" />
           ) : null}
@@ -177,13 +218,13 @@ export default function ImportScreen() {
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${item.title}, ${item.creator}, ${timecode(item.duration)}`}
+            accessibilityLabel={`${item.title}, ${sourceByline(item)}, ${timecode(item.duration)}`}
             style={{ width }}
             className="gap-stack active:opacity-70"
             onPress={() => router.push({ pathname: "/clip/[id]", params: project ? { id: item.id, project } : { id: item.id } })}
           >
             <View className="overflow-hidden rounded-card border-hairline border-foreground/10 bg-secondary">
-              <Image source={item.frame} style={{ width: "100%", aspectRatio: 9 / 16 }} contentFit="cover" transition={200} />
+              <Image source={item.frame ?? undefined} style={{ width: "100%", aspectRatio: 9 / 16 }} contentFit="cover" transition={200} />
               <View className="absolute bottom-stack right-stack rounded-[6px] bg-background/80 px-[6px] py-[2px]">
                 <Text style={{ fontFamily: mono, fontVariant: ["tabular-nums"] }} className="text-[13px] text-foreground">
                   {timecode(item.duration)}
@@ -193,7 +234,7 @@ export default function ImportScreen() {
             <View>
               <Text className="text-[15px] font-semibold text-foreground">{item.title}</Text>
               <Text className="text-[13px] text-muted-foreground">
-                {item.origin === "device" ? originLabel.device : `${item.creator} on ${originLabel[item.origin]}`}
+                {sourceByline(item)}
               </Text>
             </View>
           </Pressable>
