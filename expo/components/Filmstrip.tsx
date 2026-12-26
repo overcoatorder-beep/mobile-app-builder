@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { memo } from "react";
 import { View } from "react-native";
 
 import type { Clip } from "@/lib/editor";
@@ -7,7 +8,7 @@ import { sourceById } from "@/lib/library";
 const FRAME = 9 / 16;
 
 /** One clip drawn as a run of its own frames, `width` points long. */
-export function ClipFrames({ clip, width, height }: { clip: Clip; width: number; height: number }) {
+export const ClipFrames = memo(function ClipFrames({ clip, width, height }: { clip: Clip; width: number; height: number }) {
   const source = sourceById(clip.sourceId);
   const tile = height * FRAME;
   const count = Math.max(1, Math.ceil(width / tile));
@@ -20,7 +21,7 @@ export function ClipFrames({ clip, width, height }: { clip: Clip; width: number;
         : null}
     </View>
   );
-}
+});
 
 /** A whole cut as one strip, each clip taking its share of the width. */
 export function Filmstrip({ clips, width, height }: { clips: readonly Clip[]; width: number; height: number }) {

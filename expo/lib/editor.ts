@@ -116,6 +116,62 @@ export function timecode(seconds: number): string {
   return `${m}:${String(s).padStart(2, "0")}.${tenths % 10}`;
 }
 
+/** Frames in a second of the cut; the playhead rests on whole frames. */
+export const FPS = 30;
+
+/** 0:07:15 — minutes, seconds and frames. */
+export function frameTimecode(seconds: number): string {
+  const frames = Math.max(0, Math.round(seconds * FPS));
+  const m = Math.floor(frames / (60 * FPS));
+  const s = Math.floor(frames / FPS) % 60;
+  return `${m}:${String(s).padStart(2, "0")}:${String(frames % FPS).padStart(2, "0")}`;
+}
+
+/** The playhead moved by whole frames, kept inside the cut. */
+export function stepFrames(time: number, frames: number, total: number): number {
+  const last = Math.floor(total * FPS + 1e-6);
+  const next = Math.round(time * FPS) + frames;
+  if (next > last) return total;
+  return Math.max(0, next) / FPS;
+}
+
+/** Timeline seconds where one clip hands over to the next. */
+export function cuts(clips: readonly Clip[]): number[] {
+  const out: number[] = [];
+  let at = 0;
+  for (let i = 0; i < clips.length - 1; i++) {
+    at += clips[i].duration;
+    out.push(at);
+  }
+  return out;
+}
+
+/** Whether moving the playhead from one second to another passes over a cut. */
+export function crossesCut(clips: readonly Clip[], from: number, to: number): boolean {
+  return cuts(clips).some((cut) => (from < cut && to >= cut) || (from >= cut && to < cut));
+}
+
+/** The cut closest to `time`, when one lies within `within` seconds. */
+export function nearestCut(clips: readonly Clip[], time: number, within: number): number | null {
+  let found: number | null = null;
+  for (const cut of cuts(clips)) {
+    if (Math.abs(cut - time) <= within && (found === null || Math.abs(cut - time) < Math.abs(found - time))) found = cut;
+  }
+  return found;
+}
+
+/** Where a dragged playhead rests: on a cut when it is within half a frame of one, otherwise on the nearest whole frame. */
+export function scrubTime(clips: readonly Clip[], raw: number, total: number): number {
+  const time = Math.max(0, Math.min(total, raw));
+  if (total - time < 0.5 / FPS) return total;
+  return nearestCut(clips, time, 0.5 / FPS) ?? Math.min(total, Math.round(time * FPS) / FPS);
+}
+
+/** The text shown at a timeline second. */
+export function textAt(texts: readonly TextItem[], time: number): TextItem | null {
+  return texts.find((t) => time >= t.at && time < t.at + t.duration) ?? null;
+}
+
 /** The voice speaking at a timeline second; the one that started last wins when two overlap. */
 export function voiceAt(voices: readonly VoiceItem[], time: number): VoiceItem | null {
   let found: VoiceItem | null = null;
